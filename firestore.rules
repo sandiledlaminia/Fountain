@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /posts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      // Anyone signed in may like/comment; only the author may edit the rest.
+      allow update: if signedIn() &&
+        (resource.data.authorId == request.auth.uid ||
+         onlyChanges(['likedBy', 'comments']));
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /prayers/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if signedIn() &&
+        (resource.data.authorId == request.auth.uid || onlyChanges(['prayedBy']));
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /meetings/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.hostId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.hostId == request.auth.uid;
+    }
+  }
+}
