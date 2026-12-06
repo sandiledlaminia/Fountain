@@ -1,19 +1,26 @@
 class AppUser {
-  const AppUser({required this.uid, required this.name, required this.region});
+  const AppUser({required this.uid, required this.name, required this.church});
 
   final String uid;
   final String name;
-  final String region;
+  /// Name of the church the user attends.
+  final String church;
 
-  AppUser copyWith({String? name, String? region}) =>
-      AppUser(uid: uid, name: name ?? this.name, region: region ?? this.region);
+  AppUser copyWith({String? name, String? church}) =>
+      AppUser(uid: uid, name: name ?? this.name, church: church ?? this.church);
 }
 
+/// Traffic-light reaction on a post. A [red] reaction needs a public reason.
+enum Reaction { green, orange, red }
+
 class Comment {
-  const Comment(this.author, this.text);
+  const Comment(this.author, this.text, {this.red = false});
 
   final String author;
   final String text;
+
+  /// True when this comment is the public reason for a red reaction.
+  final bool red;
 }
 
 class Post {
@@ -21,31 +28,41 @@ class Post {
     required this.id,
     required this.authorId,
     required this.author,
-    required this.region,
+    required this.church,
     required this.body,
     required this.time,
-    this.likedBy = const [],
+    this.reactions = const {},
+    this.savedBy = const [],
     this.comments = const [],
   });
 
-  Post copyWith({List<String>? likedBy, List<Comment>? comments}) => Post(
+  Post copyWith({
+    Map<String, Reaction>? reactions,
+    List<String>? savedBy,
+    List<Comment>? comments,
+  }) =>
+      Post(
         id: id,
         authorId: authorId,
         author: author,
-        region: region,
+        church: church,
         body: body,
         time: time,
-        likedBy: likedBy ?? this.likedBy,
+        reactions: reactions ?? this.reactions,
+        savedBy: savedBy ?? this.savedBy,
         comments: comments ?? this.comments,
       );
+
+  int count(Reaction r) => reactions.values.where((e) => e == r).length;
 
   final String id;
   final String authorId;
   final String author;
-  final String region;
+  final String church;
   final String body;
   final DateTime time;
-  final List<String> likedBy;
+  final Map<String, Reaction> reactions;
+  final List<String> savedBy;
   final List<Comment> comments;
 }
 
@@ -148,11 +165,10 @@ class AppNotification {
 }
 
 class Church {
-  const Church(this.name, this.town, this.region, this.service);
+  const Church(this.name, this.town, this.service);
 
   final String name;
   final String town;
-  final String region;
   final String service;
 }
 
@@ -163,5 +179,3 @@ class Verse {
   final String text;
   final String reflection;
 }
-
-const regions = ['Hhohho', 'Manzini', 'Lubombo', 'Shiselweni'];

@@ -2,6 +2,25 @@ import 'package:flutter/material.dart';
 
 const Color fountainBlue = Color(0xFF2F7DB8);
 
+const _fontFamily = 'PlusJakartaSans';
+const _textWeights = TextTheme(
+  displayLarge: TextStyle(fontSize: 44, fontWeight: FontWeight.w800),
+  displayMedium: TextStyle(fontSize: 36, fontWeight: FontWeight.w800),
+  displaySmall: TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
+  headlineLarge: TextStyle(fontSize: 27, fontWeight: FontWeight.w800),
+  headlineMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+  headlineSmall: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+  titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+  titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+  titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+  bodyLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+  bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+  bodySmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+  labelLarge: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+  labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+  labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+);
+
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final base = ColorScheme.fromSeed(
@@ -26,6 +45,9 @@ ThemeData buildTheme(Brightness brightness) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    fontFamily: _fontFamily,
+    textTheme: _textWeights,
+    primaryTextTheme: _textWeights,
     scaffoldBackgroundColor: scheme.surface,
     appBarTheme: AppBarTheme(
       centerTitle: false,
@@ -34,7 +56,8 @@ ThemeData buildTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         color: scheme.onSurface,
-        fontSize: 22,
+        fontFamily: _fontFamily,
+        fontSize: 20,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.3,
       ),
@@ -45,15 +68,9 @@ ThemeData buildTheme(Brightness brightness) {
       color: scheme.surfaceContainerLow,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: scheme.outlineVariant),
       ),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      indicatorColor: scheme.primary.withValues(alpha: 0.16),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: scheme.surface,

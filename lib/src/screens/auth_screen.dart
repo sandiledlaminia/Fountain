@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
-import '../models.dart';
 import '../widgets.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -14,16 +13,17 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _church = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _signUp = false;
   bool _busy = false;
-  String _region = regions.first;
   String? _error;
 
   @override
   void dispose() {
     _name.dispose();
+    _church.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -33,7 +33,12 @@ class _AuthScreenState extends State<AuthScreen> {
         if (!_form.currentState!.validate()) return null;
         final state = AppScope.of(context);
         return _signUp
-            ? state.signUp(_email.text, _password.text, _name.text.trim(), _region)
+            ? state.signUp(
+                _email.text,
+                _password.text,
+                _name.text.trim(),
+                _church.text.trim(),
+              )
             : state.signIn(_email.text, _password.text);
       });
 
@@ -65,8 +70,8 @@ class _AuthScreenState extends State<AuthScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              const SizedBox(height: 24),
-              Icon(Icons.water_drop, size: 56, color: scheme.primary),
+              const SizedBox(height: 16),
+              Icon(Icons.water_drop, size: 44, color: scheme.primary),
               const SizedBox(height: 8),
               Text(
                 'Fountain',
@@ -78,7 +83,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               Form(
                 key: _form,
                 child: Column(
@@ -95,17 +100,16 @@ class _AuthScreenState extends State<AuthScreen> {
                             (v ?? '').trim().isEmpty ? 'Enter your name' : null,
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        initialValue: _region,
+                      TextFormField(
+                        controller: _church,
+                        textCapitalization: TextCapitalization.words,
                         decoration: const InputDecoration(
-                          labelText: 'Region',
+                          labelText: 'Your church',
                           border: OutlineInputBorder(),
                         ),
-                        items: [
-                          for (final r in regions)
-                            DropdownMenuItem(value: r, child: Text(r)),
-                        ],
-                        onChanged: (v) => setState(() => _region = v ?? _region),
+                        validator: (v) => (v ?? '').trim().isEmpty
+                            ? 'Enter the name of your church'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                     ],

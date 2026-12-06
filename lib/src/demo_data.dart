@@ -8,6 +8,12 @@ const String demoPrefix = 'demo-';
 
 List<String> _ids(int n) => List.generate(n, (i) => 'd$i');
 
+Map<String, Reaction> _reacts(int green, int orange, int red) => {
+  for (var i = 0; i < green; i++) 'g$i': Reaction.green,
+  for (var i = 0; i < orange; i++) 'o$i': Reaction.orange,
+  for (var i = 0; i < red; i++) 'r$i': Reaction.red,
+};
+
 List<Post> demoPosts() {
   final now = DateTime.now();
   return [
@@ -15,11 +21,11 @@ List<Post> demoPosts() {
       id: '${demoPrefix}p1',
       authorId: '${demoPrefix}u1',
       author: 'Nomsa Dlamini',
-      region: 'Mbabane, Hhohho',
+      church: 'Cathedral of St Mary',
       body: 'Sivuke sibonga Nkulunkulu! What a blessed Sunday service. '
           '"This is the day the Lord has made; let us rejoice and be glad in it."',
       time: now.subtract(const Duration(minutes: 35)),
-      likedBy: _ids(128),
+      reactions: _reacts(110, 14, 4),
       comments: const [
         Comment('Thabo Simelane', 'Amen! Siyabonga baba.'),
         Comment('Lindiwe M.', 'Such a powerful word today 🙏'),
@@ -30,22 +36,22 @@ List<Post> demoPosts() {
       id: '${demoPrefix}p2',
       authorId: '${demoPrefix}u2',
       author: 'Thabo Simelane',
-      region: 'Manzini',
+      church: 'Manzini Central Fellowship',
       body: 'Youth fellowship this Friday at 5pm. Bring a friend and come ready '
           'to worship together. Snacks provided!',
       time: now.subtract(const Duration(hours: 3)),
-      likedBy: _ids(64),
+      reactions: _reacts(55, 8, 1),
       comments: const [Comment('Sipho M.', 'We will be there!')],
     ),
     Post(
       id: '${demoPrefix}p3',
       authorId: '${demoPrefix}u3',
       author: 'Gogo Mamba',
-      region: 'Siteki, Lubombo',
+      church: 'Lubombo Grace Chapel',
       body: 'Praying for all families preparing for the new school year. '
           'He who began a good work in you will carry it on to completion.',
       time: now.subtract(const Duration(hours: 7)),
-      likedBy: _ids(212),
+      reactions: _reacts(190, 20, 2),
       comments: const [
         Comment('Nomsa Dlamini', 'Amen gogo.'),
         Comment('Bheki D.', 'Thank you for the prayers.'),
@@ -55,23 +61,23 @@ List<Post> demoPosts() {
       id: '${demoPrefix}p4',
       authorId: '${demoPrefix}u4',
       author: 'Pastor Sibusiso Nxumalo',
-      region: 'Nhlangano, Shiselweni',
+      church: 'Nhlangano Hope Church',
       body: 'Testimony: after 3 years of waiting, our church building roof is '
           'finally done. Thank you to everyone who gave and prayed. To God '
           'be the glory!',
       time: now.subtract(const Duration(days: 1, hours: 2)),
-      likedBy: _ids(340),
+      reactions: _reacts(325, 12, 3),
       comments: const [Comment('Lindiwe M.', 'Glory to God!')],
     ),
     Post(
       id: '${demoPrefix}p5',
       authorId: '${demoPrefix}u5',
       author: 'Lindiwe Mabuza',
-      region: 'Ezulwini, Hhohho',
+      church: 'Ezulwini Valley Assembly',
       body: 'Anyone joining the Bible study on the book of Ruth this week? '
           'Looking for a few more people to read along.',
       time: now.subtract(const Duration(days: 2)),
-      likedBy: _ids(37),
+      reactions: _reacts(30, 6, 1),
     ),
   ];
 }

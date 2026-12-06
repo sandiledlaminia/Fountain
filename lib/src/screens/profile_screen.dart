@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../app_state.dart';
-import '../models.dart';
 import '../widgets.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -21,7 +20,7 @@ class ProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Center(child: Avatar(user.name, radius: 44)),
+            Center(child: Avatar(user.name, radius: 36)),
             const SizedBox(height: 12),
             Center(
               child: Text(
@@ -31,11 +30,13 @@ class ProfileScreen extends StatelessWidget {
             ),
             Center(
               child: Text(
-                '${user.region} region · $mine posts',
+                user.church.isEmpty
+                    ? '$mine posts'
+                    : '${user.church} · $mine posts',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Card(
               child: ListTile(
                 leading: const Icon(Iconsax.edit),
@@ -63,46 +64,40 @@ class ProfileScreen extends StatelessWidget {
 
   void _edit(BuildContext context, AppState state) {
     final name = TextEditingController(text: state.user!.name);
-    var region = state.user!.region;
+    final church = TextEditingController(text: state.user!.church);
     showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Edit profile'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: name,
-                decoration: const InputDecoration(labelText: 'Name'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: region,
-                decoration: const InputDecoration(labelText: 'Region'),
-                items: [
-                  for (final r in regions)
-                    DropdownMenuItem(value: r, child: Text(r)),
-                ],
-                onChanged: (v) => setLocal(() => region = v ?? region),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit profile'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: name,
+              decoration: const InputDecoration(labelText: 'Name'),
             ),
-            FilledButton(
-              onPressed: () {
-                final n = name.text.trim();
-                if (n.isNotEmpty) state.updateProfile(n, region);
-                Navigator.pop(ctx);
-              },
-              child: const Text('Save'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: church,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Church'),
             ),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final n = name.text.trim();
+              if (n.isNotEmpty) state.updateProfile(n, church.text.trim());
+              Navigator.pop(ctx);
+            },
+            child: const Text('Save'),
+          ),
+        ],
       ),
     );
   }

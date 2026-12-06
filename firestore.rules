@@ -18,7 +18,7 @@ service cloud.firestore {
       // Anyone signed in may like/comment; only the author may edit the rest.
       allow update: if signedIn() &&
         (resource.data.authorId == request.auth.uid ||
-         onlyChanges(['likedBy', 'comments']));
+         onlyChanges(['reactions', 'savedBy', 'comments']));
       allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
     }
 

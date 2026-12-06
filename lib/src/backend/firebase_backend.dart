@@ -54,17 +54,17 @@ class FirebaseBackend implements Backend {
   @override
   Stream<AppUser?> authChanges() => _auth.authStateChanges().asyncMap((u) async {
         if (u == null) return null;
-        String region = regions.first;
+        String church = '';
         try {
           final doc = await _users.doc(u.uid).get();
-          region = (doc.data()?['region'] as String?) ?? region;
+          church = (doc.data()?['church'] as String?) ?? church;
         } on FirebaseException {
-          // Fall back to the default region if the profile can't be read.
+          // Leave the church blank if the profile can't be read.
         }
         return AppUser(
           uid: u.uid,
           name: u.displayName ?? u.email ?? 'Friend',
-          region: region,
+          church: church,
         );
       });
 
@@ -88,7 +88,7 @@ class FirebaseBackend implements Backend {
         if (!(await doc.get()).exists) {
           await doc.set({
             'name': user.displayName ?? user.email ?? 'Friend',
-            'region': regions.first,
+            'church': '',
           });
         }
       });
@@ -98,7 +98,7 @@ class FirebaseBackend implements Backend {
     required String email,
     required String password,
     required String name,
-    required String region,
+    required String church,
   }) =>
       _guard(() async {
         final cred = await _auth.createUserWithEmailAndPassword(
@@ -106,7 +106,7 @@ class FirebaseBackend implements Backend {
           password: password,
         );
         await cred.user!.updateDisplayName(name);
-        await _users.doc(cred.user!.uid).set({'name': name, 'region': region});
+        await _users.doc(cred.user!.uid).set({'name': name, 'church': church});
       });
 
   @override
@@ -117,7 +117,7 @@ class FirebaseBackend implements Backend {
         await _auth.currentUser?.updateDisplayName(user.name);
         await _users
             .doc(user.uid)
-            .set({'name': user.name, 'region': user.region});
+            .set({'name': user.name, 'church': user.church});
       });
 
   DateTime _time(Object? v) => v is Timestamp ? v.toDate() : DateTime.now();
@@ -136,35 +136,70 @@ class FirebaseBackend implements Backend {
                 id: d.id,
                 authorId: d['authorId'] as String? ?? '',
                 author: d['author'] as String? ?? 'Friend',
-                region: d['region'] as String? ?? '',
+                church: d['church'] as String? ?? '',
                 body: d['body'] as String? ?? '',
                 time: _time(d['createdAt']),
-                likedBy: _strings(d['likedBy']),
+                reactions: _reactions(d['reactions']),
+                savedBy: _strings(d['savedBy']),
                 comments: [
                   for (final c in (d['comments'] as List? ?? const []))
                     if (c is Map)
-                      Comment('${c['author'] ?? 'Friend'}', '${c['text'] ?? ''}'),
+                      Comment(
+                        '${c['author'] ?? 'Friend'}',
+                        '${c['text'] ?? ''}',
+                        red: c['red'] == true,
+                      ),
                 ],
               ),
           ]);
+
+  Map<String, Reaction> _reactions(Object? v) => {
+        if (v is Map)
+          for (final e in v.entries)
+            for (final r in Reaction.values)
+              if (r.name == e.value) '${e.key}': r,
+      };
 
   @override
   Future<void> addPost(AppUser user, String body) => _guard(
         () => _posts.add({
           'authorId': user.uid,
           'author': user.name,
-          'region': user.region,
+          'church': user.church,
           'body': body,
           'createdAt': FieldValue.serverTimestamp(),
-          'likedBy': <String>[],
+          'reactions': <String, String>{},
+          'savedBy': <String>[],
           'comments': <Map<String, String>>[],
         }),
       );
 
   @override
-  Future<void> setLiked(Post post, String uid, bool liked) => _guard(
+  Future<void> setReaction(
+    Post post,
+    String uid,
+    Reaction? reaction, {
+    Comment? reason,
+  }) =>
+      _guard(
         () => _posts.doc(post.id).update({
-          'likedBy': liked
+          'reactions.$uid':
+              reaction == null ? FieldValue.delete() : reaction.name,
+          if (reason != null)
+            'comments': FieldValue.arrayUnion([
+              {
+                'author': reason.author,
+                'text': reason.text,
+                if (reason.red) 'red': true,
+              },
+            ]),
+        }),
+      );
+
+  @override
+  Future<void> setSaved(Post post, String uid, bool saved) => _guard(
+        () => _posts.doc(post.id).update({
+          'savedBy': saved
               ? FieldValue.arrayUnion([uid])
               : FieldValue.arrayRemove([uid]),
         }),

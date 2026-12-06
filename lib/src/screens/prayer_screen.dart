@@ -38,7 +38,7 @@ class PrayerScreen extends StatelessWidget {
             final prayed = state.hasPrayed(r);
             return Card(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -46,13 +46,15 @@ class PrayerScreen extends StatelessWidget {
                       children: [
                         Avatar(r.author, radius: 14),
                         const SizedBox(width: 8),
-                        Text(
-                          '${r.author} · ${timeAgo(r.time)}',
-                          style: Theme.of(context).textTheme.labelMedium,
+                        Expanded(
+                          child: Text(
+                            '${r.author} · ${timeAgo(r.time)}',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Text(
                       r.body,
                       style: Theme.of(context)
@@ -60,7 +62,7 @@ class PrayerScreen extends StatelessWidget {
                           .bodyLarge
                           ?.copyWith(height: 1.4),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     FilledButton.tonalIcon(
                       onPressed: () => state.togglePrayed(r),
                       icon: Icon(

@@ -33,10 +33,10 @@ class MemoryBackend implements Backend {
       id: 'p1',
       authorId: 'u-nomsa',
       author: 'Nomsa Dlamini',
-      region: 'Hhohho',
+      church: 'Cathedral of St Mary',
       body: 'Sivuke sibonga Nkulunkulu! What a blessed Sunday service.',
       time: DateTime.now().subtract(const Duration(hours: 2)),
-      likedBy: ['a', 'b'],
+      reactions: {'a': Reaction.green, 'b': Reaction.green},
       comments: [Comment('Thabo', 'Amen!')],
     ),
   ]);
@@ -73,13 +73,13 @@ class MemoryBackend implements Backend {
     _setUser(AppUser(
       uid: 'u-$email',
       name: email.split('@').first,
-      region: regions.first,
+      church: '',
     ));
   }
 
   @override
   Future<void> signInWithGoogle() async => _setUser(
-        const AppUser(uid: 'u-google', name: 'Google User', region: 'Hhohho'),
+        const AppUser(uid: 'u-google', name: 'Google User', church: ''),
       );
 
   @override
@@ -87,9 +87,9 @@ class MemoryBackend implements Backend {
     required String email,
     required String password,
     required String name,
-    required String region,
+    required String church,
   }) async =>
-      _setUser(AppUser(uid: 'u-$email', name: name, region: region));
+      _setUser(AppUser(uid: 'u-$email', name: name, church: church));
 
   @override
   Future<void> signOut() async => _setUser(null);
@@ -106,7 +106,7 @@ class MemoryBackend implements Backend {
           id: _id(),
           authorId: user.uid,
           author: user.name,
-          region: user.region,
+          church: user.church,
           body: body,
           time: DateTime.now(),
         ),
@@ -117,22 +117,40 @@ class MemoryBackend implements Backend {
       ? [...list.where((e) => e != uid), uid]
       : list.where((e) => e != uid).toList();
 
-  Post _copyPost(Post x, {List<String>? likedBy, List<Comment>? comments}) =>
-      Post(
-        id: x.id,
-        authorId: x.authorId,
-        author: x.author,
-        region: x.region,
-        body: x.body,
-        time: x.time,
-        likedBy: likedBy ?? x.likedBy,
-        comments: comments ?? x.comments,
-      );
+  Post _copyPost(
+    Post x, {
+    Map<String, Reaction>? reactions,
+    List<String>? savedBy,
+    List<Comment>? comments,
+  }) =>
+      x.copyWith(reactions: reactions, savedBy: savedBy, comments: comments);
 
   @override
-  Future<void> setLiked(Post p, String uid, bool liked) async => _posts.set([
+  Future<void> setReaction(
+    Post p,
+    String uid,
+    Reaction? reaction, {
+    Comment? reason,
+  }) async =>
+      _posts.set([
         for (final x in _posts.items)
-          x.id == p.id ? _copyPost(x, likedBy: _toggle(x.likedBy, uid, liked)) : x,
+          x.id == p.id
+              ? _copyPost(
+                  x,
+                  reactions: {
+                    for (final e in x.reactions.entries)
+                      if (e.key != uid) e.key: e.value,
+                    if (reaction != null) uid: reaction,
+                  },
+                  comments: reason == null ? null : [...x.comments, reason],
+                )
+              : x,
+      ]);
+
+  @override
+  Future<void> setSaved(Post p, String uid, bool saved) async => _posts.set([
+        for (final x in _posts.items)
+          x.id == p.id ? _copyPost(x, savedBy: _toggle(x.savedBy, uid, saved)) : x,
       ]);
 
   @override

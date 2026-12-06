@@ -59,6 +59,18 @@ class Avatar extends StatelessWidget {
   }
 }
 
+/// "Cathedral of St Mary" -> "CSM"; a single word is kept as is.
+String abbreviate(String name) {
+  const skip = {'of', 'the', 'and', '&', 'in', 'for'};
+  final words = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty && !skip.contains(w.toLowerCase()))
+      .toList();
+  if (words.length < 2) return name.trim();
+  return words.map((w) => w[0].toUpperCase()).join();
+}
+
 String compact(int n) =>
     n >= 1000 ? '${(n / 1000).toStringAsFixed(n >= 10000 ? 0 : 1)}k' : '$n';
 

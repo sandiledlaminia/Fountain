@@ -55,12 +55,12 @@ class AppState extends ChangeNotifier {
 
 
   final List<Church> churches = const [
-    Church('Cathedral of St Mary', 'Mbabane', 'Hhohho', 'Sun 8:00 & 10:00'),
-    Church('Manzini Central Fellowship', 'Manzini', 'Manzini', 'Sun 9:00'),
-    Church('Lubombo Grace Chapel', 'Siteki', 'Lubombo', 'Sun 9:30'),
-    Church('Nhlangano Hope Church', 'Nhlangano', 'Shiselweni', 'Sun 10:00'),
-    Church('Ezulwini Valley Assembly', 'Ezulwini', 'Hhohho', 'Sun 9:00'),
-    Church('Matsapha Family Church', 'Matsapha', 'Manzini', 'Sun 8:30'),
+    Church('Cathedral of St Mary', 'Mbabane', 'Sun 8:00 & 10:00'),
+    Church('Manzini Central Fellowship', 'Manzini', 'Sun 9:00'),
+    Church('Lubombo Grace Chapel', 'Siteki', 'Sun 9:30'),
+    Church('Nhlangano Hope Church', 'Nhlangano', 'Sun 10:00'),
+    Church('Ezulwini Valley Assembly', 'Ezulwini', 'Sun 9:00'),
+    Church('Matsapha Family Church', 'Matsapha', 'Sun 8:30'),
   ];
 
   static const List<Verse> verses = [
@@ -134,39 +134,73 @@ class AppState extends ChangeNotifier {
     String email,
     String password,
     String name,
-    String region,
+    String church,
   ) =>
       backend.signUp(
         email: email,
         password: password,
         name: name,
-        region: region,
+        church: church,
       );
 
   Future<void> signOut() => backend.signOut();
 
-  Future<void> updateProfile(String name, String region) =>
-      backend.updateProfile(user!.copyWith(name: name, region: region));
+  Future<void> updateProfile(String name, String church) =>
+      backend.updateProfile(user!.copyWith(name: name, church: church));
 
   // Feed
-  bool isLiked(Post p) => p.likedBy.contains(user?.uid);
+  bool isSaved(Post p) => p.savedBy.contains(user?.uid);
+
+  Reaction? reactionOf(Post p) => p.reactions[user?.uid];
 
   Future<void> addPost(String body) => backend.addPost(user!, body);
 
-  Future<void> toggleLike(Post p) async {
+  void _updateDemo(Post p, Post Function(Post) change) {
+    _demoPosts = [for (final x in _demoPosts) x.id == p.id ? change(x) : x];
+    notifyListeners();
+  }
+
+  /// Tapping the current reaction clears it. [reason] is the public comment
+  /// that must accompany a red reaction; without it nothing is registered.
+  Future<void> react(Post p, Reaction reaction, {String? reason}) async {
+    final uid = user!.uid;
+    final next = reactionOf(p) == reaction ? null : reaction;
+    final text = reason?.trim();
+    if (next == Reaction.red && (text == null || text.isEmpty)) return;
+    final comment =
+        next == Reaction.red ? Comment(user!.name, text!, red: true) : null;
     if (_isDemo(p.id)) {
-      final uid = user!.uid;
-      final next = isLiked(p)
-          ? p.likedBy.where((e) => e != uid).toList()
-          : [...p.likedBy, uid];
-      _demoPosts = [
-        for (final x in _demoPosts)
-          x.id == p.id ? x.copyWith(likedBy: next) : x,
-      ];
-      notifyListeners();
+      _updateDemo(
+        p,
+        (x) => x.copyWith(
+          reactions: {
+            for (final e in x.reactions.entries)
+              if (e.key != uid) e.key: e.value,
+            if (next != null) uid: next,
+          },
+          comments: comment == null ? null : [...x.comments, comment],
+        ),
+      );
       return;
     }
-    return backend.setLiked(p, user!.uid, !isLiked(p));
+    return backend.setReaction(p, uid, next, reason: comment);
+  }
+
+  Future<void> toggleSaved(Post p) async {
+    final uid = user!.uid;
+    final saved = !isSaved(p);
+    if (_isDemo(p.id)) {
+      _updateDemo(
+        p,
+        (x) => x.copyWith(
+          savedBy: saved
+              ? [...x.savedBy, uid]
+              : x.savedBy.where((e) => e != uid).toList(),
+        ),
+      );
+      return;
+    }
+    return backend.setSaved(p, uid, saved);
   }
 
   Future<void> addComment(Post p, String text) async {

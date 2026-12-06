@@ -79,7 +79,7 @@ class _MeetingCard extends StatelessWidget {
     final isHost = meeting.hostId == state.user?.uid;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

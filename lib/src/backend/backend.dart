@@ -10,14 +10,22 @@ abstract class Backend {
     required String email,
     required String password,
     required String name,
-    required String region,
+    required String church,
   });
   Future<void> signOut();
   Future<void> updateProfile(AppUser user);
 
   Stream<List<Post>> watchPosts();
   Future<void> addPost(AppUser user, String body);
-  Future<void> setLiked(Post post, String uid, bool liked);
+  /// Sets (or clears, when null) [uid]'s reaction. A red reaction and its
+  /// public [reason] comment are written together or not at all.
+  Future<void> setReaction(
+    Post post,
+    String uid,
+    Reaction? reaction, {
+    Comment? reason,
+  });
+  Future<void> setSaved(Post post, String uid, bool saved);
   Future<void> addComment(Post post, Comment comment);
 
   Stream<List<PrayerRequest>> watchPrayers();
