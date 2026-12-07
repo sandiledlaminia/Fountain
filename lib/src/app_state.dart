@@ -2,14 +2,17 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'backend/backend.dart';
 import 'demo_data.dart';
 import 'models.dart';
+import 'theme.dart';
 
 class AppState extends ChangeNotifier {
   AppState(this.backend, {this.demo = kDemoData}) {
     _authSub = backend.authChanges().listen(_onUser);
+    _loadFont();
     if (demo) {
       _demoPosts = demoPosts();
       _demoPrayers = demoPrayers();
@@ -22,6 +25,37 @@ class AppState extends ChangeNotifier {
   final bool demo;
   StreamSubscription<AppUser?>? _authSub;
   final List<StreamSubscription<Object?>> _dataSubs = [];
+
+  String fontFamily = defaultFont;
+
+  Future<void> _loadFont() async {
+    try {
+      final saved = (await SharedPreferences.getInstance()).getString('font');
+      if (saved != null && appFonts.contains(saved) && saved != fontFamily) {
+        fontFamily = saved;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Preferences are unavailable (e.g. in tests); keep the default font.
+    }
+  }
+
+  Future<void> setFont(String family) async {
+    if (family == fontFamily) return;
+    fontFamily = family;
+    notifyListeners();
+    try {
+      await (await SharedPreferences.getInstance()).setString('font', family);
+    } catch (_) {}
+  }
+
+  /// Ids of authors the signed-in user follows (kept on this device).
+  final Set<String> following = {};
+
+  void toggleFollow(String authorId) {
+    if (!following.remove(authorId)) following.add(authorId);
+    notifyListeners();
+  }
 
   bool ready = false;
   AppUser? user;
@@ -40,7 +74,8 @@ class AppState extends ChangeNotifier {
       [..._prayers, ..._demoPrayers]..sort((a, b) => b.time.compareTo(a.time));
 
   List<Meeting> get meetings =>
-      [..._meetings, ..._demoMeetings]..sort((a, b) => a.start.compareTo(b.start));
+      [..._meetings, ..._demoMeetings]
+        ..sort((a, b) => a.start.compareTo(b.start));
 
   List<Meeting> get liveNow => meetings.where((m) => m.isLive).toList();
 
@@ -52,7 +87,6 @@ class AppState extends ChangeNotifier {
   }
 
   bool _isDemo(String id) => id.startsWith(demoPrefix);
-
 
   final List<Church> churches = const [
     Church('Cathedral of St Mary', 'Mbabane', 'Sun 8:00 & 10:00'),
@@ -135,13 +169,12 @@ class AppState extends ChangeNotifier {
     String password,
     String name,
     String church,
-  ) =>
-      backend.signUp(
-        email: email,
-        password: password,
-        name: name,
-        church: church,
-      );
+  ) => backend.signUp(
+    email: email,
+    password: password,
+    name: name,
+    church: church,
+  );
 
   Future<void> signOut() => backend.signOut();
 
@@ -167,8 +200,9 @@ class AppState extends ChangeNotifier {
     final next = reactionOf(p) == reaction ? null : reaction;
     final text = reason?.trim();
     if (next == Reaction.red && (text == null || text.isEmpty)) return;
-    final comment =
-        next == Reaction.red ? Comment(user!.name, text!, red: true) : null;
+    final comment = next == Reaction.red
+        ? Comment(user!.name, text!, red: true)
+        : null;
     if (_isDemo(p.id)) {
       _updateDemo(
         p,
@@ -272,14 +306,17 @@ class AppState extends ChangeNotifier {
   String _newRoomLink() {
     const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
     final rnd = Random.secure();
-    final id = List.generate(10, (_) => chars[rnd.nextInt(chars.length)]).join();
+    final id = List.generate(
+      10,
+      (_) => chars[rnd.nextInt(chars.length)],
+    ).join();
     return 'https://meet.jit.si/Fountain-$id';
   }
 }
 
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({super.key, required AppState state, required super.child})
-      : super(notifier: state);
+    : super(notifier: state);
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;

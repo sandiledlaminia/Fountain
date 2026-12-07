@@ -22,9 +22,11 @@ List<Post> demoPosts() {
       authorId: '${demoPrefix}u1',
       author: 'Nomsa Dlamini',
       church: 'Cathedral of St Mary',
-      body: 'Sivuke sibonga Nkulunkulu! What a blessed Sunday service. '
+      body:
+          'Sivuke sibonga Nkulunkulu! What a blessed Sunday service. '
           '"This is the day the Lord has made; let us rejoice and be glad in it."',
       time: now.subtract(const Duration(minutes: 35)),
+      imageUrl: 'https://picsum.photos/id/1018/900/600',
       reactions: _reacts(110, 14, 4),
       comments: const [
         Comment('Thabo Simelane', 'Amen! Siyabonga baba.'),
@@ -37,7 +39,8 @@ List<Post> demoPosts() {
       authorId: '${demoPrefix}u2',
       author: 'Thabo Simelane',
       church: 'Manzini Central Fellowship',
-      body: 'Youth fellowship this Friday at 5pm. Bring a friend and come ready '
+      body:
+          'Youth fellowship this Friday at 5pm. Bring a friend and come ready '
           'to worship together. Snacks provided!',
       time: now.subtract(const Duration(hours: 3)),
       reactions: _reacts(55, 8, 1),
@@ -48,9 +51,11 @@ List<Post> demoPosts() {
       authorId: '${demoPrefix}u3',
       author: 'Gogo Mamba',
       church: 'Lubombo Grace Chapel',
-      body: 'Praying for all families preparing for the new school year. '
+      body:
+          'Praying for all families preparing for the new school year. '
           'He who began a good work in you will carry it on to completion.',
       time: now.subtract(const Duration(hours: 7)),
+      imageUrl: 'https://picsum.photos/id/1043/900/600',
       reactions: _reacts(190, 20, 2),
       comments: const [
         Comment('Nomsa Dlamini', 'Amen gogo.'),
@@ -62,7 +67,8 @@ List<Post> demoPosts() {
       authorId: '${demoPrefix}u4',
       author: 'Pastor Sibusiso Nxumalo',
       church: 'Nhlangano Hope Church',
-      body: 'Testimony: after 3 years of waiting, our church building roof is '
+      body:
+          'Testimony: after 3 years of waiting, our church building roof is '
           'finally done. Thank you to everyone who gave and prayed. To God '
           'be the glory!',
       time: now.subtract(const Duration(days: 1, hours: 2)),
@@ -74,7 +80,8 @@ List<Post> demoPosts() {
       authorId: '${demoPrefix}u5',
       author: 'Lindiwe Mabuza',
       church: 'Ezulwini Valley Assembly',
-      body: 'Anyone joining the Bible study on the book of Ruth this week? '
+      body:
+          'Anyone joining the Bible study on the book of Ruth this week? '
           'Looking for a few more people to read along.',
       time: now.subtract(const Duration(days: 2)),
       reactions: _reacts(30, 6, 1),
@@ -105,7 +112,8 @@ List<PrayerRequest> demoPrayers() {
       id: '${demoPrefix}r3',
       authorId: '${demoPrefix}u7',
       author: 'Zanele K.',
-      body: 'Our family is going through a hard season. We ask for peace and '
+      body:
+          'Our family is going through a hard season. We ask for peace and '
           'provision.',
       time: now.subtract(const Duration(days: 1)),
       prayedBy: _ids(89),

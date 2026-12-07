@@ -50,15 +50,20 @@ class _FountainAppState extends State<FountainApp> {
   @override
   Widget build(BuildContext context) {
     final state = _state;
-    return MaterialApp(
+    Widget build(String font) => MaterialApp(
       title: 'Fountain',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(Brightness.light, fontFamily: font),
+      darkTheme: buildTheme(Brightness.dark, fontFamily: font),
       builder: state == null
           ? null
           : (context, child) => AppScope(state: state, child: child!),
       home: state == null ? const SetupRequiredScreen() : const RootGate(),
+    );
+    if (state == null) return build(defaultFont);
+    return ListenableBuilder(
+      listenable: state,
+      builder: (_, _) => build(state.fontFamily),
     );
   }
 }

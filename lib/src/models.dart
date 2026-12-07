@@ -3,6 +3,7 @@ class AppUser {
 
   final String uid;
   final String name;
+
   /// Name of the church the user attends.
   final String church;
 
@@ -31,6 +32,7 @@ class Post {
     required this.church,
     required this.body,
     required this.time,
+    this.imageUrl,
     this.reactions = const {},
     this.savedBy = const [],
     this.comments = const [],
@@ -40,18 +42,18 @@ class Post {
     Map<String, Reaction>? reactions,
     List<String>? savedBy,
     List<Comment>? comments,
-  }) =>
-      Post(
-        id: id,
-        authorId: authorId,
-        author: author,
-        church: church,
-        body: body,
-        time: time,
-        reactions: reactions ?? this.reactions,
-        savedBy: savedBy ?? this.savedBy,
-        comments: comments ?? this.comments,
-      );
+  }) => Post(
+    id: id,
+    authorId: authorId,
+    author: author,
+    church: church,
+    body: body,
+    time: time,
+    imageUrl: imageUrl,
+    reactions: reactions ?? this.reactions,
+    savedBy: savedBy ?? this.savedBy,
+    comments: comments ?? this.comments,
+  );
 
   int count(Reaction r) => reactions.values.where((e) => e == r).length;
 
@@ -61,6 +63,7 @@ class Post {
   final String church;
   final String body;
   final DateTime time;
+  final String? imageUrl;
   final Map<String, Reaction> reactions;
   final List<String> savedBy;
   final List<Comment> comments;
@@ -77,13 +80,13 @@ class PrayerRequest {
   });
 
   PrayerRequest copyWith({List<String>? prayedBy}) => PrayerRequest(
-        id: id,
-        authorId: authorId,
-        author: author,
-        body: body,
-        time: time,
-        prayedBy: prayedBy ?? this.prayedBy,
-      );
+    id: id,
+    authorId: authorId,
+    author: author,
+    body: body,
+    time: time,
+    prayedBy: prayedBy ?? this.prayedBy,
+  );
 
   final String id;
   final String authorId;
@@ -96,7 +99,8 @@ class PrayerRequest {
 enum MeetingType {
   sermon('Online sermon'),
   prayer('Prayer meeting'),
-  bibleStudy('Bible study');
+  bibleStudy('Bible study'),
+  hangout('Online hangout');
 
   const MeetingType(this.label);
   final String label;
@@ -132,7 +136,8 @@ class Meeting {
         now.isBefore(start.add(const Duration(hours: 3)));
   }
 
-  bool get isPast => DateTime.now().isAfter(start.add(const Duration(hours: 3)));
+  bool get isPast =>
+      DateTime.now().isAfter(start.add(const Duration(hours: 3)));
 }
 
 enum NotificationKind { like, comment, prayer, live, reminder }
@@ -155,13 +160,13 @@ class AppNotification {
   final bool unread;
 
   AppNotification read() => AppNotification(
-        id: id,
-        kind: kind,
-        title: title,
-        body: body,
-        time: time,
-        unread: false,
-      );
+    id: id,
+    kind: kind,
+    title: title,
+    body: body,
+    time: time,
+    unread: false,
+  );
 }
 
 class Church {

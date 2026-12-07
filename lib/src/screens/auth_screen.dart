@@ -30,17 +30,17 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() => _run(() {
-        if (!_form.currentState!.validate()) return null;
-        final state = AppScope.of(context);
-        return _signUp
-            ? state.signUp(
-                _email.text,
-                _password.text,
-                _name.text.trim(),
-                _church.text.trim(),
-              )
-            : state.signIn(_email.text, _password.text);
-      });
+    if (!_form.currentState!.validate()) return null;
+    final state = AppScope.of(context);
+    return _signUp
+        ? state.signUp(
+            _email.text,
+            _password.text,
+            _name.text.trim(),
+            _church.text.trim(),
+          )
+        : state.signIn(_email.text, _password.text);
+  });
 
   Future<void> _google() => _run(() => AppScope.of(context).signInWithGoogle());
 
@@ -76,7 +76,11 @@ class _AuthScreenState extends State<AuthScreen> {
               Text(
                 'Fountain',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineLarge,
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
               ),
               Text(
                 'A calmer place for the Christian community in Eswatini',
@@ -134,9 +138,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         labelText: 'Password',
                         border: OutlineInputBorder(),
                       ),
-                      validator: (v) => (v ?? '').length < 6
-                          ? 'At least 6 characters'
-                          : null,
+                      validator: (v) =>
+                          (v ?? '').length < 6 ? 'At least 6 characters' : null,
                       onFieldSubmitted: (_) => _submit(),
                     ),
                   ],
@@ -167,9 +170,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 onPressed: _busy
                     ? null
                     : () => setState(() {
-                          _signUp = !_signUp;
-                          _error = null;
-                        }),
+                        _signUp = !_signUp;
+                        _error = null;
+                      }),
                 child: Text(
                   _signUp
                       ? 'Have an account? Sign in'

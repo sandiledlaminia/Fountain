@@ -9,12 +9,12 @@ class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
   static IconData _icon(NotificationKind k) => switch (k) {
-        NotificationKind.like => Iconsax.heart,
-        NotificationKind.comment => Iconsax.message,
-        NotificationKind.prayer => Iconsax.heart_tick,
-        NotificationKind.live => Iconsax.video,
-        NotificationKind.reminder => Iconsax.calendar,
-      };
+    NotificationKind.like => Iconsax.heart,
+    NotificationKind.comment => Iconsax.message,
+    NotificationKind.prayer => Iconsax.heart_tick,
+    NotificationKind.live => Iconsax.video,
+    NotificationKind.reminder => Iconsax.calendar,
+  };
 
   @override
   Widget build(BuildContext context) {

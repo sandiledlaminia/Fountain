@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 const Color fountainBlue = Color(0xFF2F7DB8);
 
-const _fontFamily = 'PlusJakartaSans';
+/// Fonts the user can pick from in Settings.
+const appFonts = ['Inter', 'Roboto', 'Poppins'];
+const defaultFont = 'Inter';
 const _textWeights = TextTheme(
   displayLarge: TextStyle(fontSize: 44, fontWeight: FontWeight.w800),
   displayMedium: TextStyle(fontSize: 36, fontWeight: FontWeight.w800),
@@ -21,7 +23,7 @@ const _textWeights = TextTheme(
   labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
 );
 
-ThemeData buildTheme(Brightness brightness) {
+ThemeData buildTheme(Brightness brightness, {String fontFamily = defaultFont}) {
   final dark = brightness == Brightness.dark;
   final base = ColorScheme.fromSeed(
     seedColor: fountainBlue,
@@ -32,20 +34,37 @@ ThemeData buildTheme(Brightness brightness) {
     primary: dark ? const Color(0xFF6AB7F0) : const Color(0xFF2468A0),
     surface: dark ? Colors.black : const Color(0xFFF5F5F6),
     surfaceContainerLowest: dark ? Colors.black : const Color(0xFFFFFFFF),
-    surfaceContainerLow: dark ? const Color(0xFF0C0C0D) : const Color(0xFFFCFCFC),
+    surfaceContainerLow: dark
+        ? const Color(0xFF0C0C0D)
+        : const Color(0xFFFCFCFC),
     surfaceContainer: dark ? const Color(0xFF111113) : const Color(0xFFF0F0F2),
-    surfaceContainerHigh: dark ? const Color(0xFF17171A) : const Color(0xFFEBEBED),
-    surfaceContainerHighest:
-        dark ? const Color(0xFF1E1E22) : const Color(0xFFE5E5E8),
+    surfaceContainerHigh: dark
+        ? const Color(0xFF17171A)
+        : const Color(0xFFEBEBED),
+    surfaceContainerHighest: dark
+        ? const Color(0xFF1E1E22)
+        : const Color(0xFFE5E5E8),
     outlineVariant: dark ? const Color(0xFF232326) : const Color(0xFFE4E4E7),
     primaryContainer: dark ? const Color(0xFF0B2A44) : const Color(0xFFE4EEF6),
-    onPrimaryContainer: dark ? const Color(0xFFD3E8F8) : const Color(0xFF0F3A5C),
+    onPrimaryContainer: dark
+        ? const Color(0xFFD3E8F8)
+        : const Color(0xFF0F3A5C),
   );
 
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     colorScheme: scheme,
-    fontFamily: _fontFamily,
+    fontFamily: fontFamily,
     textTheme: _textWeights,
     primaryTextTheme: _textWeights,
     scaffoldBackgroundColor: scheme.surface,
@@ -56,7 +75,7 @@ ThemeData buildTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         color: scheme.onSurface,
-        fontFamily: _fontFamily,
+        fontFamily: fontFamily,
         fontSize: 20,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.3,

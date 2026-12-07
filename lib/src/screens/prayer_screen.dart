@@ -57,9 +57,7 @@ class PrayerScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       r.body,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyLarge
+                      style: Theme.of(context).textTheme.bodyLarge
                           ?.copyWith(height: 1.4),
                     ),
                     const SizedBox(height: 8),

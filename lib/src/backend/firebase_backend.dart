@@ -7,8 +7,8 @@ import 'backend.dart';
 
 class FirebaseBackend implements Backend {
   FirebaseBackend({FirebaseAuth? auth, FirebaseFirestore? db})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirebaseFirestore.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -52,7 +52,8 @@ class FirebaseBackend implements Backend {
   }
 
   @override
-  Stream<AppUser?> authChanges() => _auth.authStateChanges().asyncMap((u) async {
+  Stream<AppUser?> authChanges() =>
+      _auth.authStateChanges().asyncMap((u) async {
         if (u == null) return null;
         String church = '';
         try {
@@ -70,28 +71,28 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<void> signIn(String email, String password) => _guard(
-        () => _auth.signInWithEmailAndPassword(
-          email: email.trim(),
-          password: password,
-        ),
-      );
+    () => _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    ),
+  );
 
   @override
   Future<void> signInWithGoogle() => _guard(() async {
-        final provider = GoogleAuthProvider();
-        final cred = kIsWeb
-            ? await _auth.signInWithPopup(provider)
-            : await _auth.signInWithProvider(provider);
-        final user = cred.user;
-        if (user == null) return;
-        final doc = _users.doc(user.uid);
-        if (!(await doc.get()).exists) {
-          await doc.set({
-            'name': user.displayName ?? user.email ?? 'Friend',
-            'church': '',
-          });
-        }
+    final provider = GoogleAuthProvider();
+    final cred = kIsWeb
+        ? await _auth.signInWithPopup(provider)
+        : await _auth.signInWithProvider(provider);
+    final user = cred.user;
+    if (user == null) return;
+    final doc = _users.doc(user.uid);
+    if (!(await doc.get()).exists) {
+      await doc.set({
+        'name': user.displayName ?? user.email ?? 'Friend',
+        'church': '',
       });
+    }
+  });
 
   @override
   Future<void> signUp({
@@ -99,26 +100,23 @@ class FirebaseBackend implements Backend {
     required String password,
     required String name,
     required String church,
-  }) =>
-      _guard(() async {
-        final cred = await _auth.createUserWithEmailAndPassword(
-          email: email.trim(),
-          password: password,
-        );
-        await cred.user!.updateDisplayName(name);
-        await _users.doc(cred.user!.uid).set({'name': name, 'church': church});
-      });
+  }) => _guard(() async {
+    final cred = await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    await cred.user!.updateDisplayName(name);
+    await _users.doc(cred.user!.uid).set({'name': name, 'church': church});
+  });
 
   @override
   Future<void> signOut() => _auth.signOut();
 
   @override
   Future<void> updateProfile(AppUser user) => _guard(() async {
-        await _auth.currentUser?.updateDisplayName(user.name);
-        await _users
-            .doc(user.uid)
-            .set({'name': user.name, 'church': user.church});
-      });
+    await _auth.currentUser?.updateDisplayName(user.name);
+    await _users.doc(user.uid).set({'name': user.name, 'church': user.church});
+  });
 
   DateTime _time(Object? v) => v is Timestamp ? v.toDate() : DateTime.now();
 
@@ -130,49 +128,51 @@ class FirebaseBackend implements Backend {
       .orderBy('createdAt', descending: true)
       .limit(100)
       .snapshots()
-      .map((s) => [
-            for (final d in s.docs)
-              Post(
-                id: d.id,
-                authorId: d['authorId'] as String? ?? '',
-                author: d['author'] as String? ?? 'Friend',
-                church: d['church'] as String? ?? '',
-                body: d['body'] as String? ?? '',
-                time: _time(d['createdAt']),
-                reactions: _reactions(d['reactions']),
-                savedBy: _strings(d['savedBy']),
-                comments: [
-                  for (final c in (d['comments'] as List? ?? const []))
-                    if (c is Map)
-                      Comment(
-                        '${c['author'] ?? 'Friend'}',
-                        '${c['text'] ?? ''}',
-                        red: c['red'] == true,
-                      ),
-                ],
-              ),
-          ]);
+      .map(
+        (s) => [
+          for (final d in s.docs)
+            Post(
+              id: d.id,
+              authorId: d['authorId'] as String? ?? '',
+              author: d['author'] as String? ?? 'Friend',
+              church: d['church'] as String? ?? '',
+              body: d['body'] as String? ?? '',
+              time: _time(d['createdAt']),
+              reactions: _reactions(d['reactions']),
+              savedBy: _strings(d['savedBy']),
+              comments: [
+                for (final c in (d['comments'] as List? ?? const []))
+                  if (c is Map)
+                    Comment(
+                      '${c['author'] ?? 'Friend'}',
+                      '${c['text'] ?? ''}',
+                      red: c['red'] == true,
+                    ),
+              ],
+            ),
+        ],
+      );
 
   Map<String, Reaction> _reactions(Object? v) => {
-        if (v is Map)
-          for (final e in v.entries)
-            for (final r in Reaction.values)
-              if (r.name == e.value) '${e.key}': r,
-      };
+    if (v is Map)
+      for (final e in v.entries)
+        for (final r in Reaction.values)
+          if (r.name == e.value) '${e.key}': r,
+  };
 
   @override
   Future<void> addPost(AppUser user, String body) => _guard(
-        () => _posts.add({
-          'authorId': user.uid,
-          'author': user.name,
-          'church': user.church,
-          'body': body,
-          'createdAt': FieldValue.serverTimestamp(),
-          'reactions': <String, String>{},
-          'savedBy': <String>[],
-          'comments': <Map<String, String>>[],
-        }),
-      );
+    () => _posts.add({
+      'authorId': user.uid,
+      'author': user.name,
+      'church': user.church,
+      'body': body,
+      'createdAt': FieldValue.serverTimestamp(),
+      'reactions': <String, String>{},
+      'savedBy': <String>[],
+      'comments': <Map<String, String>>[],
+    }),
+  );
 
   @override
   Future<void> setReaction(
@@ -180,56 +180,56 @@ class FirebaseBackend implements Backend {
     String uid,
     Reaction? reaction, {
     Comment? reason,
-  }) =>
-      _guard(
-        () => _posts.doc(post.id).update({
-          'reactions.$uid':
-              reaction == null ? FieldValue.delete() : reaction.name,
-          if (reason != null)
-            'comments': FieldValue.arrayUnion([
-              {
-                'author': reason.author,
-                'text': reason.text,
-                if (reason.red) 'red': true,
-              },
-            ]),
-        }),
-      );
+  }) => _guard(
+    () => _posts.doc(post.id).update({
+      'reactions.$uid': reaction == null ? FieldValue.delete() : reaction.name,
+      if (reason != null)
+        'comments': FieldValue.arrayUnion([
+          {
+            'author': reason.author,
+            'text': reason.text,
+            if (reason.red) 'red': true,
+          },
+        ]),
+    }),
+  );
 
   @override
   Future<void> setSaved(Post post, String uid, bool saved) => _guard(
-        () => _posts.doc(post.id).update({
-          'savedBy': saved
-              ? FieldValue.arrayUnion([uid])
-              : FieldValue.arrayRemove([uid]),
-        }),
-      );
+    () => _posts.doc(post.id).update({
+      'savedBy': saved
+          ? FieldValue.arrayUnion([uid])
+          : FieldValue.arrayRemove([uid]),
+    }),
+  );
 
   @override
   Future<void> addComment(Post post, Comment comment) => _guard(
-        () => _posts.doc(post.id).update({
-          'comments': FieldValue.arrayUnion([
-            {'author': comment.author, 'text': comment.text},
-          ]),
-        }),
-      );
+    () => _posts.doc(post.id).update({
+      'comments': FieldValue.arrayUnion([
+        {'author': comment.author, 'text': comment.text},
+      ]),
+    }),
+  );
 
   @override
   Stream<List<PrayerRequest>> watchPrayers() => _prayers
       .orderBy('createdAt', descending: true)
       .limit(100)
       .snapshots()
-      .map((s) => [
-            for (final d in s.docs)
-              PrayerRequest(
-                id: d.id,
-                authorId: d['authorId'] as String? ?? '',
-                author: d['author'] as String? ?? 'Anonymous',
-                body: d['body'] as String? ?? '',
-                time: _time(d['createdAt']),
-                prayedBy: _strings(d['prayedBy']),
-              ),
-          ]);
+      .map(
+        (s) => [
+          for (final d in s.docs)
+            PrayerRequest(
+              id: d.id,
+              authorId: d['authorId'] as String? ?? '',
+              author: d['author'] as String? ?? 'Anonymous',
+              body: d['body'] as String? ?? '',
+              time: _time(d['createdAt']),
+              prayedBy: _strings(d['prayedBy']),
+            ),
+        ],
+      );
 
   @override
   Future<void> addPrayer(AppUser user, String body, {bool anonymous = false}) =>
@@ -254,36 +254,40 @@ class FirebaseBackend implements Backend {
       );
 
   @override
-  Stream<List<Meeting>> watchMeetings() =>
-      _meetings.orderBy('start').snapshots().map((s) => [
-            for (final d in s.docs)
-              Meeting(
-                id: d.id,
-                hostId: d['hostId'] as String? ?? '',
-                host: d['host'] as String? ?? 'Host',
-                title: d['title'] as String? ?? '',
-                description: d['description'] as String? ?? '',
-                type: MeetingType.values.firstWhere(
-                  (t) => t.name == d['type'],
-                  orElse: () => MeetingType.sermon,
-                ),
-                start: _time(d['start']),
-                link: d['link'] as String? ?? '',
+  Stream<List<Meeting>> watchMeetings() => _meetings
+      .orderBy('start')
+      .snapshots()
+      .map(
+        (s) => [
+          for (final d in s.docs)
+            Meeting(
+              id: d.id,
+              hostId: d['hostId'] as String? ?? '',
+              host: d['host'] as String? ?? 'Host',
+              title: d['title'] as String? ?? '',
+              description: d['description'] as String? ?? '',
+              type: MeetingType.values.firstWhere(
+                (t) => t.name == d['type'],
+                orElse: () => MeetingType.sermon,
               ),
-          ]);
+              start: _time(d['start']),
+              link: d['link'] as String? ?? '',
+            ),
+        ],
+      );
 
   @override
   Future<void> addMeeting(Meeting m) => _guard(
-        () => _meetings.add({
-          'hostId': m.hostId,
-          'host': m.host,
-          'title': m.title,
-          'description': m.description,
-          'type': m.type.name,
-          'start': Timestamp.fromDate(m.start),
-          'link': m.link,
-        }),
-      );
+    () => _meetings.add({
+      'hostId': m.hostId,
+      'host': m.host,
+      'title': m.title,
+      'description': m.description,
+      'type': m.type.name,
+      'start': Timestamp.fromDate(m.start),
+      'link': m.link,
+    }),
+  );
 
   @override
   Future<void> deleteMeeting(Meeting m) =>

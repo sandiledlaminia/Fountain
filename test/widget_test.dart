@@ -7,7 +7,11 @@ import 'package:fountain/src/backend/memory_backend.dart';
 import 'package:fountain/src/models.dart';
 import 'package:fountain/src/theme.dart';
 
-const _me = AppUser(uid: 'me', name: 'Sandile', church: 'Manzini Central Fellowship');
+const _me = AppUser(
+  uid: 'me',
+  name: 'Sandile',
+  church: 'Manzini Central Fellowship',
+);
 
 void setSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -15,11 +19,13 @@ void setSize(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
-Widget app({AppUser? user, bool demo = false}) =>
-    FountainApp(backend: MemoryBackend(signedInAs: user), demo: demo);
+Widget app({AppUser? user, bool demo = false}) => FountainApp(
+  backend: MemoryBackend(signedInAs: user),
+  demo: demo,
+);
 
 void main() {
-  test('light and dark themes use bold Plus Jakarta Sans typography', () {
+  test('light and dark themes use bold Inter typography', () {
     for (final brightness in Brightness.values) {
       final theme = buildTheme(brightness);
       for (final textTheme in [theme.textTheme, theme.primaryTextTheme]) {
@@ -40,7 +46,7 @@ void main() {
           textTheme.labelMedium,
           textTheme.labelSmall,
         ]) {
-          expect(style!.fontFamily, 'PlusJakartaSans');
+          expect(style!.fontFamily, 'Inter');
           expect(
             style.fontWeight!.value,
             greaterThanOrEqualTo(FontWeight.w600.value),
@@ -50,7 +56,7 @@ void main() {
         expect(textTheme.titleMedium!.fontWeight, FontWeight.w700);
         expect(textTheme.headlineLarge!.fontWeight, FontWeight.w800);
       }
-      expect(theme.appBarTheme.titleTextStyle!.fontFamily, 'PlusJakartaSans');
+      expect(theme.appBarTheme.titleTextStyle!.fontFamily, 'Inter');
       expect(theme.appBarTheme.titleTextStyle!.fontWeight, FontWeight.w800);
     }
   });
@@ -60,7 +66,10 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'a@b.sz');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'a@b.sz',
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
       'secret1',
@@ -71,9 +80,7 @@ void main() {
     expect(find.byKey(const ValueKey('floating-navigation')), findsOneWidget);
     expect(find.textContaining('Nomsa Dlamini'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Create'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Share a post'));
+    await tester.tap(find.byKey(const ValueKey('compose-bar')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Hello fountain');
     await tester.tap(find.text('Post'));
@@ -81,16 +88,18 @@ void main() {
     expect(find.text('Hello fountain'), findsOneWidget);
   });
 
-  testWidgets('phone navigation floats clear of the create button',
-      (tester) async {
+  testWidgets('phone navigation floats clear of the compose bar', (
+    tester,
+  ) async {
     setSize(tester, const Size(400, 800));
     tester.view.padding = const FakeViewPadding(bottom: 24);
     tester.view.viewPadding = const FakeViewPadding(bottom: 24);
     await tester.pumpWidget(app(user: _me));
     await tester.pumpAndSettle();
 
-    final bar = tester.getRect(find.byKey(const ValueKey('floating-navigation')));
-    final create = tester.getRect(find.byTooltip('Create'));
+    final bar = tester.getRect(
+      find.byKey(const ValueKey('floating-navigation')),
+    );
     expect(bar.left, greaterThan(0));
     expect(bar.right, lessThan(400));
     expect(bar.bottom, lessThanOrEqualTo(776));
@@ -106,74 +115,57 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(create.bottom, lessThan(bar.top));
+    expect(find.byTooltip('Create'), findsNothing);
 
-    await tester.tap(find.byTooltip('Create'));
-    await tester.pumpAndSettle();
-    expect(find.text('Announce an event'), findsOneWidget);
-    expect(find.text('Share a post'), findsOneWidget);
-    expect(find.text('Start a live meeting'), findsOneWidget);
-    expect(
-      tester.getRect(find.byTooltip('Close create menu')).bottom,
-      lessThan(bar.top),
-    );
-    await tester.tap(find.byTooltip('Close create menu'));
-    await tester.pumpAndSettle();
-    expect(find.text('Share a post'), findsNothing);
-    await tester.tap(find.byTooltip('Create'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Announce an event'));
-    await tester.pumpAndSettle();
-    expect(find.text('Event announcements'), findsOneWidget);
-    expect(find.text('This feature is coming soon.'), findsOneWidget);
-    expect(find.text('Share a post'), findsNothing);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Create'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Start a live meeting'));
-    await tester.pumpAndSettle();
-    expect(find.text('Live meetings'), findsOneWidget);
-    expect(find.text('This feature is coming soon.'), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Create'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Prayer'));
     await tester.pumpAndSettle();
     expect(find.text('Prayer wall'), findsOneWidget);
     expect(tester.getRect(find.text('Request')).bottom, lessThan(bar.top));
-    await tester.tap(find.text('Home'));
-    await tester.pumpAndSettle();
-    expect(find.text('Share a post'), findsNothing);
-    expect(find.byTooltip('Create'), findsOneWidget);
   });
 
-  testWidgets('compose bar sits above the nav, hides while scrolling', (tester) async {
-    setSize(tester, const Size(400, 800));
-    await tester.pumpWidget(app(user: _me));
+  testWidgets('compose bar sits above the nav, hides while scrolling', (
+    tester,
+  ) async {
+    setSize(tester, const Size(400, 600));
+    await tester.pumpWidget(app(user: _me, demo: true));
     await tester.pumpAndSettle();
 
     final compose = find.byKey(const ValueKey('compose-bar'));
     final nav = find.byKey(const ValueKey('floating-navigation'));
     expect(tester.getRect(compose).bottom, lessThan(tester.getRect(nav).top));
+    final live = find.byKey(const ValueKey('live-actions'));
     expect(
       tester.getRect(compose).width,
-      closeTo(tester.getRect(find.ancestor(of: nav, matching: find.byType(Material)).first).width, 0.5),
+      lessThan(
+        tester
+            .getRect(
+              find.ancestor(of: nav, matching: find.byType(Material)).first,
+            )
+            .width,
+      ),
     );
-    double opacity() => tester.widget<AnimatedOpacity>(
-      find.ancestor(of: compose, matching: find.byType(AnimatedOpacity)).first,
-    ).opacity;
+    expect(
+      tester.getRect(live).left,
+      greaterThan(tester.getRect(compose).right),
+    );
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find
+              .ancestor(of: compose, matching: find.byType(AnimatedOpacity))
+              .first,
+        )
+        .opacity;
     expect(opacity(), 1);
 
-    final gesture = await tester.startGesture(const Offset(200, 400));
+    final gesture = await tester.startGesture(const Offset(200, 300));
     await gesture.moveBy(const Offset(0, -80));
     await tester.pump();
     expect(opacity(), 0);
     await gesture.up();
+    await tester.pumpAndSettle();
+    expect(opacity(), 0);
+
+    await tester.dragFrom(const Offset(200, 300), const Offset(0, 60));
     await tester.pumpAndSettle();
     expect(opacity(), 1);
 
@@ -185,14 +177,73 @@ void main() {
     expect(find.text('From the bar'), findsOneWidget);
   });
 
-  testWidgets('posts are flat with traffic-light reactions and save', (tester) async {
+  testWidgets('live actions button offers live, schedule and hangout', (
+    tester,
+  ) async {
+    setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(app(user: _me));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('live-actions')));
+    await tester.pumpAndSettle();
+    expect(find.text('Host a live now'), findsOneWidget);
+    expect(find.text('Start an online hangout'), findsOneWidget);
+    await tester.tap(find.text('Schedule a live event'));
+    await tester.pumpAndSettle();
+    expect(find.text('Schedule a meeting'), findsOneWidget);
+  });
+
+  testWidgets('settings switches the app font; feed tabs filter', (tester) async {
+    setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(app(user: _me));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Following'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Follow people'), findsOneWidget);
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+    expect(find.text('No upcoming events.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('font-Roboto')));
+    await tester.pumpAndSettle();
+    expect(Theme.of(tester.element(find.text('Font'))).textTheme.bodyMedium!.fontFamily, 'Roboto');
+  });
+
+  testWidgets('tapping a post avatar opens an X-style profile', (tester) async {
+    setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(app(user: _me));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('post-avatar')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Follow'), findsOneWidget);
+    expect(find.text('Posts'), findsWidgets);
+    expect(find.text('Replies'), findsOneWidget);
+    await tester.tap(find.text('Follow'));
+    await tester.pumpAndSettle();
+    expect(find.text('Following'), findsOneWidget);
+  });
+
+  testWidgets('posts are flat with traffic-light reactions and save', (
+    tester,
+  ) async {
     setSize(tester, const Size(400, 900));
     await tester.pumpWidget(app(user: _me));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Nomsa Dlamini'), findsOneWidget);
     expect(
-      find.ancestor(of: find.textContaining('Nomsa Dlamini'), matching: find.byType(Card)),
+      find.ancestor(
+        of: find.textContaining('Nomsa Dlamini'),
+        matching: find.byType(Card),
+      ),
       findsNothing,
     );
     expect(find.byIcon(Icons.favorite), findsNothing);
@@ -240,8 +291,9 @@ void main() {
     expect(find.textContaining('Reposted from Nomsa Dlamini'), findsOneWidget);
   });
 
-  testWidgets('compact navigation remains usable with larger system text',
-      (tester) async {
+  testWidgets('compact navigation remains usable with larger system text', (
+    tester,
+  ) async {
     setSize(tester, const Size(320, 800));
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -251,11 +303,10 @@ void main() {
     final bar = find.byKey(const ValueKey('floating-navigation'));
     expect(tester.getSize(bar).height, greaterThan(60));
     for (final label in ['Home', 'Prayer', 'Meetings', 'Churches']) {
-      final item = find.descendant(
-        of: bar,
-        matching: find.text(label),
-      );
-      final target = find.ancestor(of: item, matching: find.byType(InkWell)).first;
+      final item = find.descendant(of: bar, matching: find.text(label));
+      final target = find
+          .ancestor(of: item, matching: find.byType(InkWell))
+          .first;
       expect(tester.getSize(target).width, greaterThanOrEqualTo(48));
       expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
       await tester.tap(item);
@@ -266,7 +317,10 @@ void main() {
           (widget) => widget is Semantics && widget.properties.selected != null,
         ),
       );
-      expect(tester.widget<Semantics>(selection.first).properties.selected, isTrue);
+      expect(
+        tester.widget<Semantics>(selection.first).properties.selected,
+        isTrue,
+      );
     }
     expect(find.text('Cathedral of St Mary'), findsOneWidget);
   });
@@ -275,24 +329,28 @@ void main() {
     setSize(tester, const Size(400, 800));
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'a@b.sz');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), '123');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'a@b.sz',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      '123',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('At least 6 characters'), findsOneWidget);
     expect(find.byKey(const ValueKey('floating-navigation')), findsNothing);
   });
 
-  testWidgets('tablet shows navigation rail and meetings can be scheduled',
-      (tester) async {
+  testWidgets('tablet shows navigation rail and meetings can be scheduled', (
+    tester,
+  ) async {
     setSize(tester, const Size(1200, 900));
     await tester.pumpWidget(app(user: _me));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationRail), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Create'));
-    await tester.pumpAndSettle();
-    expect(find.text('Share a post'), findsOneWidget);
     await tester.tap(find.text('Meetings'));
     await tester.pumpAndSettle();
     expect(find.textContaining('No upcoming'), findsOneWidget);
@@ -311,12 +369,12 @@ void main() {
   });
 
   testWidgets('demo data shows live streams and notifications', (tester) async {
-    setSize(tester, const Size(400, 1600));
+    setSize(tester, const Size(400, 3000));
     await tester.pumpWidget(app(user: _me, demo: true));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('live-ring')), findsWidgets);
-    expect(find.text('Live now'), findsOneWidget);
+    expect(find.text('Live now'), findsNothing);
     expect(find.text('248 · Sunday Praise & Worship Service'), findsOneWidget);
     expect(find.text('73 · Midweek Prayer Chain'), findsOneWidget);
     expect(find.text('LIVE'), findsNWidgets(2));
@@ -337,28 +395,33 @@ void main() {
     expect(find.text('Mark all read'), findsNothing);
   });
 
-  testWidgets('live banners only show joinable meetings and open their link',
-      (tester) async {
+  testWidgets('live banners only show joinable meetings and open their link', (
+    tester,
+  ) async {
     setSize(tester, const Size(400, 800));
     final backend = MemoryBackend(signedInAs: _me);
-    await backend.addMeeting(Meeting(
-      hostId: 'host',
-      host: 'Test host',
-      title: 'Live prayer',
-      description: '',
-      type: MeetingType.prayer,
-      start: DateTime.now(),
-      link: 'invalid link',
-    ));
-    await backend.addMeeting(Meeting(
-      hostId: 'host',
-      host: 'Test host',
-      title: 'Future prayer',
-      description: '',
-      type: MeetingType.prayer,
-      start: DateTime.now().add(const Duration(days: 1)),
-      link: 'invalid link',
-    ));
+    await backend.addMeeting(
+      Meeting(
+        hostId: 'host',
+        host: 'Test host',
+        title: 'Live prayer',
+        description: '',
+        type: MeetingType.prayer,
+        start: DateTime.now(),
+        link: 'invalid link',
+      ),
+    );
+    await backend.addMeeting(
+      Meeting(
+        hostId: 'host',
+        host: 'Test host',
+        title: 'Future prayer',
+        description: '',
+        type: MeetingType.prayer,
+        start: DateTime.now().add(const Duration(days: 1)),
+        link: 'invalid link',
+      ),
+    );
     await tester.pumpWidget(FountainApp(backend: backend, demo: false));
     await tester.pumpAndSettle();
 
@@ -369,7 +432,9 @@ void main() {
     expect(find.text('Could not open the meeting link.'), findsOneWidget);
   });
 
-  testWidgets('live carousel accommodates enlarged system text', (tester) async {
+  testWidgets('live carousel accommodates enlarged system text', (
+    tester,
+  ) async {
     setSize(tester, const Size(320, 1600));
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

@@ -1,5 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Soft colour fade that is strongest at one screen edge and clear away from
+/// it. No backdrop blur is used, which keeps scrolling cheap.
+class EdgeBlur extends StatelessWidget {
+  const EdgeBlur({super.key, this.fromTop = false});
+
+  final bool fromTop;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = Theme.of(context).scaffoldBackgroundColor;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: fromTop ? Alignment.topCenter : Alignment.bottomCenter,
+          end: fromTop ? Alignment.bottomCenter : Alignment.topCenter,
+          colors: [
+            tint.withValues(alpha: 1.0),
+            tint.withValues(alpha: 0.88),
+            tint.withValues(alpha: 0.5),
+            tint.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.5, 0.8, 1.0],
+        ),
+      ),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
 /// Centers content and caps its width so lists look good on tablets.
 class ContentWidth extends StatelessWidget {
   const ContentWidth({super.key, required this.child, this.maxWidth = 720});
@@ -9,12 +38,12 @@ class ContentWidth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: child,
-        ),
-      );
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: child,
+    ),
+  );
 }
 
 class Avatar extends StatelessWidget {

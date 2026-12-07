@@ -9,7 +9,8 @@ import '../widgets.dart';
 
 Future<void> openMeetingLink(BuildContext context, String link) async {
   final uri = Uri.tryParse(link);
-  final ok = uri != null &&
+  final ok =
+      uri != null &&
       (uri.scheme == 'https' || uri.scheme == 'http') &&
       await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
@@ -33,7 +34,9 @@ class MeetingsScreen extends StatelessWidget {
         icon: const Icon(Iconsax.video_add),
         label: const Text('Schedule'),
         onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ScheduleMeetingScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) => const ScheduleMeetingScreen(),
+          ),
         ),
       ),
       body: ContentWidth(
@@ -62,8 +65,18 @@ class MeetingsScreen extends StatelessWidget {
 String _formatStart(BuildContext context, DateTime d) {
   final t = TimeOfDay.fromDateTime(d).format(context);
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${d.day} ${months[d.month - 1]} · $t';
 }
@@ -92,7 +105,11 @@ class _MeetingCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 if (meeting.isLive)
                   Chip(
-                    avatar: const Icon(Icons.circle, size: 10, color: Color(0xFFE5484D)),
+                    avatar: const Icon(
+                      Icons.circle,
+                      size: 10,
+                      color: Color(0xFFE5484D),
+                    ),
                     label: Text(
                       meeting.viewers > 0
                           ? 'Live · ${compact(meeting.viewers)} watching'
@@ -170,8 +187,15 @@ class _ScheduleMeetingScreenState extends State<ScheduleMeetingScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (d != null) {
-      setState(() => _start =
-          DateTime(d.year, d.month, d.day, _start.hour, _start.minute));
+      setState(
+        () => _start = DateTime(
+          d.year,
+          d.month,
+          d.day,
+          _start.hour,
+          _start.minute,
+        ),
+      );
     }
   }
 
@@ -181,8 +205,15 @@ class _ScheduleMeetingScreenState extends State<ScheduleMeetingScreen> {
       initialTime: TimeOfDay.fromDateTime(_start),
     );
     if (t != null) {
-      setState(() => _start =
-          DateTime(_start.year, _start.month, _start.day, t.hour, t.minute));
+      setState(
+        () => _start = DateTime(
+          _start.year,
+          _start.month,
+          _start.day,
+          t.hour,
+          t.minute,
+        ),
+      );
     }
   }
 
@@ -271,7 +302,9 @@ class _ScheduleMeetingScreenState extends State<ScheduleMeetingScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _pickTime,
                       icon: const Icon(Iconsax.clock, size: 18),
-                      label: Text(TimeOfDay.fromDateTime(_start).format(context)),
+                      label: Text(
+                        TimeOfDay.fromDateTime(_start).format(context),
+                      ),
                     ),
                   ),
                 ],

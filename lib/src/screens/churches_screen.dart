@@ -55,10 +55,7 @@ class _ChurchTile extends StatelessWidget {
                   const Icon(Iconsax.location, size: 14),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
-                      church.town,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text(church.town, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
@@ -68,7 +65,10 @@ class _ChurchTile extends StatelessWidget {
                   const Icon(Iconsax.clock, size: 14),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(church.service, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      church.service,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
