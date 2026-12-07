@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'backend/backend.dart';
 import 'demo_data.dart';
@@ -176,7 +176,7 @@ class AppState extends ChangeNotifier {
           reactions: {
             for (final e in x.reactions.entries)
               if (e.key != uid) e.key: e.value,
-            if (next != null) uid: next,
+            uid: ?next,
           },
           comments: comment == null ? null : [...x.comments, comment],
         ),

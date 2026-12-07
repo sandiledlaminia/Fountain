@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centers content and caps its width so lists look good on tablets.
 class ContentWidth extends StatelessWidget {

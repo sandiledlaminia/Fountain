@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../app_state.dart';
@@ -38,7 +38,7 @@ class NotificationsScreen extends StatelessWidget {
             : ListView.separated(
                 padding: const EdgeInsets.all(12),
                 itemCount: items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
                   final n = items[i];
                   return Card(

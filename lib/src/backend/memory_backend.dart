@@ -140,7 +140,7 @@ class MemoryBackend implements Backend {
                   reactions: {
                     for (final e in x.reactions.entries)
                       if (e.key != uid) e.key: e.value,
-                    if (reaction != null) uid: reaction,
+                    uid: ?reaction,
                   },
                   comments: reason == null ? null : [...x.comments, reason],
                 )
